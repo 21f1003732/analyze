@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analysis Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <style>
+        body {
+            font-family: sans-serif;
+        }
+        #results-container {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Data Analysis Results</h1>
+        <p>This page displays the results of the data analysis performed by the Python script.</p>
+        <div id="results-container"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+    <script>
+        // Function to fetch and display the JSON data
+        async function fetchData() {
+            try {
+                const response = await fetch('result.json');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                document.getElementById('results-container').innerHTML = `<div class="alert alert-danger">Error loading data: ${error.message}</div>`;
+            }
+        }
+
+        // Function to display the results in the UI
+        function displayResults(data) {
+            const container = document.getElementById('results-container');
+            container.innerHTML = ''; // Clear previous content
+
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No data available.</div>';
+                return;
+            }
+
+            // Iterate through the data and create HTML elements
+            for (const key in data) {
+                if (data.hasOwnProperty(key)) {
+                    const value = data[key];
+                    const card = document.createElement('div');
+                    card.classList.add('card', 'mb-3');
+
+                    const cardBody = document.createElement('div');
+                    cardBody.classList.add('card-body');
+
+                    const cardTitle = document.createElement('h5');
+                    cardTitle.classList.add('card-title');
+                    cardTitle.textContent = key;
+
+                    const cardText = document.createElement('p');
+                    cardText.classList.add('card-text');
+                    cardText.textContent = JSON.stringify(value, null, 2); // Pretty print JSON
+
+                    cardBody.appendChild(cardTitle);
+                    cardBody.appendChild(cardText);
+                    card.appendChild(cardBody);
+                    container.appendChild(card);
+                }
+            }
+
+            // Highlight code blocks
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        // Call the function to fetch and display the data when the page loads
+        fetchData();
+    </script>
+</body>
+</html>
